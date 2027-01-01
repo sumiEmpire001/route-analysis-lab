@@ -9,15 +9,20 @@
 #include <utility>
 #include <vector>
 namespace route_lab {
+static const std::size_t kMaxEdges=100000, kMaxNodes=10000, kMaxNameLength=128;
 struct Edge { std::string from, to; double cost; };
 struct Result { bool reachable; double cost; std::vector<std::string> path; };
 inline Result shortest_path(const std::vector<Edge>& edges,const std::string& start,const std::string& goal) {
- if(start.empty()||goal.empty()) throw std::invalid_argument("start and goal are required");
+ if(start.empty()||goal.empty()||start.size()>kMaxNameLength||goal.size()>kMaxNameLength) throw std::invalid_argument("start and goal must be bounded and nonempty");
+ if(edges.size()>kMaxEdges) throw std::length_error("too many edges");
  typedef std::pair<double,std::string> Node;
  std::unordered_map<std::string,std::vector<std::pair<std::string,double>>> graph;
  for(const auto& e:edges) {
-  if(e.from.empty()||e.to.empty()||!std::isfinite(e.cost)||e.cost<0) throw std::invalid_argument("invalid edge");
-  graph[e.from].push_back({e.to,e.cost}); graph[e.to];
+  if(e.from.empty()||e.to.empty()||e.from.size()>kMaxNameLength||e.to.size()>kMaxNameLength||!std::isfinite(e.cost)||e.cost<0) throw std::invalid_argument("invalid edge");
+  if(graph.find(e.from)==graph.end()&&graph.size()>=kMaxNodes) throw std::length_error("too many graph nodes");
+  graph[e.from].push_back({e.to,e.cost});
+  if(graph.find(e.to)==graph.end()&&graph.size()>=kMaxNodes) throw std::length_error("too many graph nodes");
+  graph[e.to];
  }
  if(!graph.count(start)||!graph.count(goal)) throw std::invalid_argument("unknown start or destination");
  std::unordered_map<std::string,double> dist;
